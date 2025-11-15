@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BSC STARBUCKS TABLERO DE COMANDOS</title>
+<style>
+  :root{--star-green:#1e3932;--light-bg:#f4f4f2}
+  body{font-family:'Helvetica Neue', Arial, sans-serif;background:var(--light-bg);padding:20px;color:#222}
+  h2{color:var(--star-green);margin-bottom:6px}
+  p.lead{margin-top:0;color:#444}
+  table{width:100%;border-collapse:collapse;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.08)}
+  th,td{border:1px solid #e0e0e0;padding:10px;text-align:left;vertical-align:middle}
+  th{background:var(--star-green);color:#fff}
+  tr:hover{background:#f0f7f3}
+  .small{font-size:13px;color:#333}
+  .info-box{margin-top:18px;padding:14px;background:#fff;border:1px solid var(--star-green);display:none;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .popup{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60}
+  .popup-content{background:#fff;padding:18px;border-radius:10px;width:420px;max-width:95%;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+  .btn-close{margin-top:12px;background:var(--star-green);color:#fff;padding:8px 12px;border:none;border-radius:7px;cursor:pointer}
+  .kgi-list{list-style:none;padding:0;margin:6px 0}
+  .kgi-list li{padding:6px 8px;border-radius:6px;margin-bottom:6px;background:#fafafa;border:1px solid #eee;cursor:pointer}
+  .badge{display:inline-block;padding:6px 8px;border-radius:20px;font-weight:600}
+  .semaforo{width:16px;height:16px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle}
+  .controls{display:flex;gap:12px;align-items:center}
+  #chartContainer{margin-top:22px;background:#fff;padding:16px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .muted{color:#666;font-size:13px}
+  .kpi-btn{background:#fff;border:1px solid #ddd;padding:6px 8px;border-radius:6px;cursor:pointer}
+  .row-actions{display:flex;gap:6px}
+  .percent-input{width:70px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<center><h2>- BSC STARBUCKS TABLERO DE COMANDOS -</h2></center>
+<p></p>
+
+<table id="bscTable">
+  <thead>
+    <tr>
+      <th>Perspectiva</th>
+      <th>Objetivo Estratégico</th>
+      <th>KGI</th>
+      <th>KPI</th>
+      <th>Meta</th>
+      <th>Semáforo</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Financiera (3 objetivos) -->
+    <tr data-perspective="Financiera" data-objid="F1" data-desc="Aumentar ingresos por cliente mediante upselling de productos premium, personalización y bundles." data-rel="Conecta con cliente: experiencias personalizadas; procesos: optimizar costos; aprendizaje: entrenamiento de equipo">
+      <td>Financiera</td>
+      <td>Incrementar ingresos por cliente</td>
+      <td><button class="kpi-btn kgiBtn">Ingresos promedio por transacción</button></td>
+      <td><button class="kpi-btn kpiBtn">Tasa de upsell (%)</button></td>
+      <td>+10% Año</td>
+      <td><span class="semaforo" data-value="68"></span><span class="muted">68%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="68"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <tr data-perspective="Financiera" data-objid="F2" data-desc="Reducir costos operativos mediante optimización de inventarios y negociación con proveedores." data-rel="Conecta con procesos: cadena de suministro; cliente: mantener precios competitivos">
+      <td>Financiera</td>
+      <td>Reducir costos operativos</td>
+      <td><button class="kpi-btn kgiBtn">Costos operativos (%)</button></td>
+      <td><button class="kpi-btn kpiBtn">Costo por unidad</button></td>
+      <td>-8% Año</td>
+      <td><span class="semaforo" data-value="82"></span><span class="muted">82%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="82"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <tr data-perspective="Financiera" data-objid="F3" data-desc="Incrementar ventas estacionales con campañas de marketing y productos limitados." data-rel="Conecta con cliente: campañas; aprendizaje: diseño de producto">
+      <td>Financiera</td>
+      <td>Incrementar ventas estacionales</td>
+      <td><button class="kpi-btn kgiBtn">Ventas por campaña</button></td>
+      <td><button class="kpi-btn kpiBtn">% crecimiento temporada</button></td>
+      <td>+18% por temporada</td>
+      <td><span class="semaforo" data-value="54"></span><span class="muted">54%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="54"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <!-- Cliente (4 objetivos) -->
+    <tr data-perspective="Cliente" data-objid="C1" data-desc="Mejorar NPS mediante servicio al cliente, tiempos de atención y ambiente en tienda." data-rel="Conecta con aprendizaje: formación baristas; procesos: optimización de fila">
+      <td>Cliente</td>
+      <td>Mejorar satisfacción (NPS)</td>
+      <td><button class="kpi-btn kgiBtn">NPS</button></td>
+      <td><button class="kpi-btn kpiBtn">Tiempo de espera (min)</button></td>
+      <td>NPS &gt; 80</td>
+      <td><span class="semaforo" data-value="75"></span><span class="muted">75%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="75"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <tr data-perspective="Cliente" data-objid="C2" data-desc="Aumentar fidelidad vía la app, programas de recompensas y personalización de ofertas." data-rel="Conecta con financiera: ingresos por cliente; aprendizaje: campañas digitales">
+      <td>Cliente</td>
+      <td>Incrementar uso de app y loyalty</td>
+      <td><button class="kpi-btn kgiBtn">Usuarios activos app</button></td>
+      <td><button class="kpi-btn kpiBtn">Transacciones app (%)</button></td>
+      <td>+30% uso app</td>
+      <td><span class="semaforo" data-value="88"></span><span class="muted">88%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="88"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <tr data-perspective="Cliente" data-objid="C3" data-desc="Mejorar la experiencia en tienda: música, diseño y atención que refuercen la marca." data-rel="Conecta con procesos: calidad del producto; aprendizaje: cultura de servicio">
+      <td>Cliente</td>
+      <td>Mejorar experiencia en tienda</td>
+      <td><button class="kpi-btn kgiBtn">Satisfacción en tienda</button></td>
+      <td><button class="kpi-btn kpiBtn">% repetición de visita</button></td>
+      <td>+15% visitas</td>
+      <td><span class="semaforo" data-value="61"></span><span class="muted">61%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="61"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <tr data-perspective="Cliente" data-objid="C4" data-desc="Incrementar reconocimiento de marca en mercados claves mediante campañas y colaboraciones locales." data-rel="Conecta con financiera: ventas; aprendizaje: marketing">
+      <td>Cliente</td>
+      <td>Fortalecer branding local</td>
+      <td><button class="kpi-btn kgiBtn">Alcance de campaña</button></td>
+      <td><button class="kpi-btn kpiBtn">Engagement social</button></td>
+      <td>+25% reach</td>
+      <td><span class="semaforo" data-value="47"></span><span class="muted">47%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="47"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <!-- Procesos Internos (3 objetivos) -->
+    <tr data-perspective="Procesos Internos" data-objid="P1" data-desc="Optimizar cadena de suministro para reducir faltantes y mejorar rotación de inventario." data-rel="Conecta con financiera: reducción costos; cliente: disponibilidad producto">
+      <td>Procesos Internos</td>
+      <td>Optimizar cadena de suministro</td>
+      <td><button class="kpi-btn kgiBtn">Rotación de inventario</button></td>
+      <td><button class="kpi-btn kpiBtn">Tasa de faltantes</button></td>
+      <td>-10% faltantes</td>
+      <td><span class="semaforo" data-value="70"></span><span class="muted">70%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="70"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <tr data-perspective="Procesos Internos" data-objid="P2" data-desc="Mejorar controles de calidad y estandarización de recetas para garantizar consistencia de producto." data-rel="Conecta con cliente: calidad en taza; aprendizaje: formación técnica">
+      <td>Procesos Internos</td>
+      <td>Estandarizar calidad de producto</td>
+      <td><button class="kpi-btn kgiBtn">% cumplimiento receta</button></td>
+      <td><button class="kpi-btn kpiBtn">Incidentes de calidad</button></td>
+      <td>95% cumplimiento</td>
+      <td><span class="semaforo" data-value="93"></span><span class="muted">93%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="93"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <tr data-perspective="Procesos Internos" data-objid="P3" data-desc="Digitalizar procesos clave (inventario, pedidos y reportes) para ganar trazabilidad y velocidad." data-rel="Conecta con cliente: pedidos más rápidos; financiera: menor desperdicio">
+      <td>Procesos Internos</td>
+      <td>Digitalizar procesos operativos</td>
+      <td><button class="kpi-btn kgiBtn">% procesos digitalizados</button></td>
+      <td><button class="kpi-btn kpiBtn">Tiempo de ciclo (hrs)</button></td>
+      <td>Digitalizar 70%</td>
+      <td><span class="semaforo" data-value="55"></span><span class="muted">55%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="55"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <!-- Aprendizaje y Crecimiento (3 objetivos) -->
+    <tr data-perspective="Aprendizaje y Crecimiento" data-objid="L1" data-desc="Capacitar al equipo en servicio y técnicas barista para aumentar calidad y conversión." data-rel="Conecta con cliente: mejor servicio; procesos: mejor eficiencia">
+      <td>Aprendizaje y Crecimiento</td>
+      <td>Capacitación y certificación</td>
+      <td><button class="kpi-btn kgiBtn">Horas de formación</button></td>
+      <td><button class="kpi-btn kpiBtn">% certificados</button></td>
+      <td>30 h/año</td>
+      <td><span class="semaforo" data-value="79"></span><span class="muted">79%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="79"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <tr data-perspective="Aprendizaje y Crecimiento" data-objid="L2" data-desc="Desarrollar liderazgo local para tomar decisiones ágiles y mejorar clima laboral." data-rel="Conecta con procesos: menor rotación; cliente: mejor servicio">
+      <td>Aprendizaje y Crecimiento</td>
+      <td>Desarrollo de liderazgo</td>
+      <td><button class="kpi-btn kgiBtn">Líderes formados</button></td>
+      <td><button class="kpi-btn kpiBtn">Rotación de personal (%)</button></td>
+      <td>Rotación < 12%</td>
+      <td><span class="semaforo" data-value="66"></span><span class="muted">66%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="66"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+
+    <tr data-perspective="Aprendizaje y Crecimiento" data-objid="L3" data-desc="Fomentar la cultura de innovación con pilotos locales para nuevas bebidas y servicios." data-rel="Conecta con financiera: ventas nuevas; cliente: diferenciación">
+      <td>Aprendizaje y Crecimiento</td>
+      <td>Innovación y pilotos locales</td>
+      <td><button class="kpi-btn kgiBtn">Pilotos activos</button></td>
+      <td><button class="kpi-btn kpiBtn">Tasa de éxito piloto</button></td>
+      <td>+5 pilotos/año</td>
+      <td><span class="semaforo" data-value="49"></span><span class="muted">49%</span></td>
+      <td class="row-actions"><input class="percent-input" type="number" min="0" max="100" value="49"> <button class="btn-update">Actualizar</button></td>
+    </tr>
+  </tbody>
+</table>
+
+<div id="infoBox" class="info-box"></div>
+
+<!-- Popup para detalle de KGI/KPI/OPCIONES -->
+<div id="popup" class="popup">
+  <div class="popup-content">
+    <h3 id="popupTitle">Detalle</h3>
+    <p id="popupBody" class="small"></p>
+    <p><strong>Objetivo que cumple:</strong> <span id="popupObj" class="badge" style="background:#f3f3f3;color:#333"></span></p>
+    <p><strong>Conexiones:</strong> <span id="popupRel" class="muted"></span></p>
+    <div style="margin-top:10px;display:flex;gap:8px;justify-content:center"><button class="btn-close" onclick="closePopup()">Cerrar</button></div>
+  </div>
+</div>
+
+<div id="chartContainer">
+  <h3>Resumen gráfico: Cumplimiento por Objetivo</h3>
+  <canvas id="myChart"></canvas>
+</div>
+
+<script>
+/* UTILIDADES SEMÁFORO (B dinámica por %): */
+function getTrafficColor(p){
+  if(p>=75) return '#2ecc71'; // verde
+  if(p>=50) return '#f1c40f'; // amarillo
+  return '#e74c3c'; // rojo
+}
+
+// Inicializar colores semáforo en base a data-value
+function refreshSemaforos(){
+  document.querySelectorAll('.semaforo').forEach(el=>{
+    const v = parseFloat(el.getAttribute('data-value')) || 0;
+    el.style.background = getTrafficColor(v);
+    const muted = el.nextElementSibling; if(muted) muted.textContent = v + '%';
+  });
+}
+
+refreshSemaforos();
+
+// Manejo click en KGI/KPI para mostrar lista de opciones
+function makeListFor(row){
+  // Genera contenido específico según el texto del botón
+}
+
+// Delegación de eventos para botones KGI y KPI
+document.addEventListener('click', function(e){
+  if(e.target.classList.contains('kgiBtn') || e.target.classList.contains('kpiBtn')){
+    const btn = e.target;
+    const tr = btn.closest('tr');
+    const objective = tr.children[1].textContent.trim();
+    const objDesc = tr.getAttribute('data-desc');
+    const objId = tr.getAttribute('data-objid');
+
+    // Opciones ejemplo (personalizables):
+    const options = generateOptionsFor(btn.textContent.trim(), objId);
+
+    // crear lista interactiva en infoBox
+    const infoBox = document.getElementById('infoBox');
+    infoBox.style.display = 'block';
+    infoBox.innerHTML = `<strong>${btn.textContent}</strong> — Opciones:<ul class="kgi-list">${options.map(o=>`<li data-detail='${JSON.stringify(o).replace(/'/g,"\'")}' tabindex="0">${o.title}</li>`).join('')}</ul><p class="muted">Doble click sobre una opción para ver detalle completo.</p>`;
+  }
+});
+
+// Doble click en una opción dentro del infoBox => mostrar popup con detalle, objetivo y conexiones
+document.addEventListener('dblclick', function(e){
+  if(e.target.closest('.kgi-list') && e.target.tagName === 'LI'){
+    const li = e.target;
+    const raw = li.getAttribute('data-detail');
+    const obj = JSON.parse(raw);
+    // completar popup
+    document.getElementById('popupTitle').textContent = obj.title;
+    document.getElementById('popupBody').textContent = obj.detail;
+    // buscar la fila padre para llenar objetivo y conexiones
+    // Instead, find by obj.context id
+    const tr = document.querySelector(`[data-objid="${obj.context}"]`);
+    const objName = tr? tr.children[1].textContent.trim() : '—';
+    const objRel = tr? tr.getAttribute('data-rel') : '—';
+    document.getElementById('popupObj').textContent = objName;
+    document.getElementById('popupRel').textContent = objRel;
+    document.getElementById('popup').style.display = 'flex';
+  }
+});
+
+function closePopup(){ document.getElementById('popup').style.display='none'; }
+
+// Generar opciones según KGI/KPI (ejemplos enfocados a Starbucks)
+function generateOptionsFor(name, objId){
+  const templates = {
+    'NPS': [
+      {title: 'Desglose por tienda', detail: 'Muestra NPS por tienda para identificar mejoras locales.', context: objId},
+      {title: 'Acciones de mejora', detail: 'Propuestas: capacitación, mejoras en tiempos, encuestas post-venta.', context: objId}
+    ],
+    'Usuarios activos app': [
+      {title: 'Segmentación usuarios', detail: 'Analizar segmentos por frecuencia y valor.', context: objId},
+      {title: 'Campañas push', detail: 'Pruebas A/B en notificaciones y ofertas.', context: objId}
+    ],
+    'Ingresos promedio por transacción': [
+      {title: 'Top productos por ticket', detail: 'Identificar productos que generan mayor ticket medio.', context: objId},
+      {title: 'Bundles y promociones', detail: 'Diseñar combos para aumentar ticket medio.', context: objId}
+    ],
+    'Ventas por campaña': [
+      {title: 'Comparativa temporadas', detail: 'Comparar resultados con campañas anteriores.', context: objId},
+      {title: 'ROI campaña', detail: 'Calcular retorno sobre inversión por campaña.', context: objId}
+    ]
+  };
+  // si no hay template específico, devolver opciones genéricas
+  return templates[name] || [
+    {title: name + ' - Análisis histórico', detail:'Serie temporal para ver tendencia y estacionalidad.', context: objId},
+    {title: name + ' - Acciones recomendadas', detail:'Lista de acciones tácticas para mejorar el indicador.', context: objId}
+  ];
+}
+
+// Actualizar semáforo y gráfico cuando el usuario cambia el % y pulsa actualizar
+function updateRowPercent(tr, newVal){
+  const sem = tr.querySelector('.semaforo');
+  sem.setAttribute('data-value', newVal);
+  refreshSemaforos();
+  // actualizar datos del chart
+  updateChartFromTable();
+}
+
+// Botones actualizar
+document.querySelectorAll('.btn-update').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const tr = btn.closest('tr');
+    const input = tr.querySelector('.percent-input');
+    let val = parseFloat(input.value);
+    if(isNaN(val) || val<0) val = 0; if(val>100) val=100;
+    updateRowPercent(tr, val);
+  });
+});
+
+// --- CHART.JS: representar cumplimiento por objetivo ---
+const ctx = document.getElementById('myChart').getContext('2d');
+let chart;
+function readTableData(){
+  const labels = [];
+  const values = [];
+  const bg = [];
+  document.querySelectorAll('#bscTable tbody tr').forEach(tr=>{
+    const perspective = tr.getAttribute('data-perspective');
+    const obj = tr.children[1].textContent.trim();
+    const val = parseFloat(tr.querySelector('.semaforo').getAttribute('data-value')) || 0;
+    labels.push(perspective + ' - ' + obj);
+    values.push(val);
+    bg.push(getTrafficColor(val));
+  });
+  return {labels, values, bg};
+}
+
+function initChart(){
+  const data = readTableData();
+  chart = new Chart(ctx,{
+    type:'bar',
+    data:{labels:data.labels,datasets:[{label:'Cumplimiento %',data:data.values,backgroundColor:data.bg}]},
+    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}}}
+  });
+}
+
+function updateChartFromTable(){
+  const data = readTableData();
+  chart.data.labels = data.labels;
+  chart.data.datasets[0].data = data.values;
+  chart.data.datasets[0].backgroundColor = data.bg;
+  chart.update();
+}
+
+initChart();
+
+/* helpers para compatibilidad antigua: polyfill para :has y :contains no universal, evitamos su uso */
+
+// Accessibility: permitir navegación por teclado en la lista (enter = doble click)
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){
+    const focused = document.activeElement;
+    if(focused && focused.tagName === 'LI'){
+      focused.dispatchEvent(new MouseEvent('dblclick'));
+    }
+  }
+});
+
+</script>
+<div id="chartContainer2" style="margin-top:40px; background:white; padding:20px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+  <h3>Tendencia Mensual de Desempeño</h3>
+  <canvas id="trendChart"></canvas>
+</div>
+
+
+
+<div id="chartContainer4" style="margin-top:40px; background:white; padding:20px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+  <h3>Comparación KGI vs KPI</h3>
+  <canvas id="kgiKpiChart"></canvas>
+</div>
+
+<script>
+// C - Tendencia mensual
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+    datasets: [{ label: 'Desempeño %', data: [60,64,66,70,73,75,78,80,83,85,87,90], borderWidth:2 }]
+  },
+  options:{responsive:true}
+});
+
+// D - Semáforo (dinámico)
+function contarSemaforos(){
+  let verdes=0, amarillos=0, rojos=0;
+  document.querySelectorAll('[data-cumpl]').forEach(r=>{
+    const v = parseInt(r.dataset.cumpl);
+    if(v>=75) verdes++; else if(v>=50) amarillos++; else rojos++;
+  });
+  return {verdes,amarillos,rojos};
+}
+const s = contarSemaforos();
+new Chart(document.getElementById('semaforoChart'),{
+  type:'doughnut',
+  data:{
+    labels:['Verde','Amarillo','Rojo'],
+    datasets:[{ data:[s.verdes,s.amarillos,s.rojos] }]
+  },
+  options:{responsive:true}
+});
+
+// F - Comparación KGI vs KPI (valores demo)
+new Chart(document.getElementById('kgiKpiChart'),{
+  type:'bar',
+  data:{
+    labels:['Objetivo 1','Objetivo 2','Objetivo 3','Objetivo 4'],
+    datasets:[
+      { label:'KGI', data:[90,70,80,85], borderWidth:1 },
+      { label:'KPI', data:[88,65,75,83], borderWidth:1 }
+    ]
+  },
+  options:{responsive:true}
+});
+</script>
+</body>
+</html>
